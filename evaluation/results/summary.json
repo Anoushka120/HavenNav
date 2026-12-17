@@ -1,0 +1,44 @@
+{
+  "scenarios": 100,
+  "rows": [
+    {
+      "strategy": "shortest",
+      "allocated": 43.07,
+      "unallocated": 76.15,
+      "violations": 72.25,
+      "invalid": 0,
+      "peak": 256.6815,
+      "latency_ms": 0.1294,
+      "reroute_ms": 0.1447,
+      "distance": 180.0144,
+      "sensory": 18.4302,
+      "crowd": 42.8958
+    },
+    {
+      "strategy": "static",
+      "allocated": 43.23,
+      "unallocated": 75.99,
+      "violations": 72.09,
+      "invalid": 0,
+      "peak": 252.0981,
+      "latency_ms": 0.1421,
+      "reroute_ms": 0.1519,
+      "distance": 180.4372,
+      "sensory": 17.8343,
+      "crowd": 41.6813
+    },
+    {
+      "strategy": "dynamic",
+      "allocated": 82.85,
+      "unallocated": 36.37,
+      "violations": 0,
+      "invalid": 0,
+      "peak": 91.1148,
+      "latency_ms": 0.1549,
+      "reroute_ms": 0.1328,
+      "distance": 223.7824,
+      "sensory": 16.1876,
+      "crowd": 38.5695
+    }
+  ]
+}

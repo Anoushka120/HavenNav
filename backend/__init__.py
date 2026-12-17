@@ -1,0 +1,1 @@
+"""HavenNav local application."""

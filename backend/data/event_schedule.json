@@ -1,0 +1,38 @@
+[
+  {
+    "time": "15:00",
+    "zone": "market",
+    "title": "Makers’ market",
+    "expect": "Conversation and warm lights"
+  },
+  {
+    "time": "16:00",
+    "zone": "ice",
+    "title": "Snowflake skate",
+    "expect": "Music and bright reflections"
+  },
+  {
+    "time": "16:45",
+    "zone": "cocoa",
+    "title": "Cocoa tasting",
+    "expect": "Quiet break with soft lighting"
+  },
+  {
+    "time": "17:30",
+    "zone": "stage",
+    "title": "Winter choir",
+    "expect": "Amplified music and gathering crowds"
+  },
+  {
+    "time": "18:30",
+    "zone": "food",
+    "title": "Festive supper",
+    "expect": "Busy tables and strong aromas"
+  },
+  {
+    "time": "19:30",
+    "zone": "lights",
+    "title": "Aurora performance",
+    "expect": "Flashing lights and music"
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "normal": "Normal festival",
+  "surge": "Main Stage concert surge",
+  "food": "Food Court overcrowding",
+  "music": "Sudden loud music",
+  "flash": "Flashing-light performance",
+  "a": "Quiet Zone A full",
+  "b": "Quiet Zone B full",
+  "closure": "Cocoa Alley closure",
+  "south": "South Exit bottleneck",
+  "multi": "Multiple congestion events",
+  "stale": "Stale telemetry",
+  "mass": "Mass visitor rerouting",
+  "restore": "Return to normal",
+  "reset": "Complete scenario reset"
+}
