@@ -157,7 +157,7 @@ export default function Venue({
                 key={v.id}
                 role="button"
                 tabIndex="0"
-                aria-label={v.name + " " + v.risk}
+                aria-description={v.name + ", light " + v.light + " out of 100"}
                 transform={"translate(" + v.x + " " + v.y + ")"}
                 onClick={() => select(v.id)}
                 onKeyDown={(e) => {

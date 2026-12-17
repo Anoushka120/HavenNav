@@ -59,6 +59,7 @@ function Walk(props) {
   } = props;
   const last = bookings[0];
   const prior = useRef(r.path.join());
+  const bookingKey = useRef(null);
   const [change, notify] = useState("");
   useEffect(() => {
     if (prior.current !== r.path.join()) {
@@ -146,7 +147,19 @@ function Walk(props) {
             <button
               disabled={busy}
               onClick={() =>
-                perform(() => call("/reservations", { ...trip, path: r.path }))
+                perform(async () => {
+                  if (bookingKey.current?.version !== r.version)
+                    bookingKey.current = {
+                      version: r.version,
+                      request_id: crypto.randomUUID(),
+                    };
+                  await call("/reservations", {
+                    ...trip,
+                    path: r.path,
+                    ...bookingKey.current,
+                  });
+                  bookingKey.current = null;
+                })
               }
             >
               Reserve this walk
@@ -279,7 +292,18 @@ function Passport({ profile, perform, busy, call, preferences }) {
   );
 }
 
-function Assist({ requests, trip, call, busy, perform, go, venue, profile }) {
+function Assist({
+  requests,
+  trip,
+  call,
+  busy,
+  perform,
+  go,
+  venue,
+  profile,
+  pageControls,
+}) {
+  const submission = useRef(null);
   const [category, choose] = useState("");
   const [consent, allow] = useState(false);
   const [message, edit] = useState("");
@@ -299,6 +323,7 @@ function Assist({ requests, trip, call, busy, perform, go, venue, profile }) {
                 aria-pressed={category === card}
                 key={card}
                 onClick={() => {
+                  if (card !== category) edit("");
                   choose(card);
                   allow(false);
                 }}
@@ -326,12 +351,21 @@ function Assist({ requests, trip, call, busy, perform, go, venue, profile }) {
             onSubmit={(e) => {
               e.preventDefault();
               perform(async () => {
+                const signature = JSON.stringify([
+                  trip.start,
+                  category,
+                  message,
+                ]);
+                if (submission.current?.signature !== signature)
+                  submission.current = { signature, id: crypto.randomUUID() };
                 await call("/checkin", {
+                  request_id: submission.current.id,
                   zone: trip.start,
                   category,
                   message,
                   consent,
                 });
+                submission.current = null;
                 allow(false);
                 edit("");
                 choose("");
@@ -363,6 +397,7 @@ function Assist({ requests, trip, call, busy, perform, go, venue, profile }) {
           </form>
         )}
         <h2>My requests</h2>
+        {pageControls(requests, "requests")}
         {!requests.length && <p>No requests sent.</p>}
         <div aria-live="polite" className="stack">
           {requests.map((r) => (

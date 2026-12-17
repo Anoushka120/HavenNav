@@ -427,7 +427,14 @@ summary {
   border-left: 6px solid #397d75;
   margin-left: 14px;
 }
+article p {
+  overflow-wrap: anywhere;
+}
+.row button {
+  flex-shrink: 0;
+}
 table {
+  min-width: 1050px;
   width: 100%;
   text-align: left;
   font-variant-numeric: tabular-nums;

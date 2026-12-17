@@ -5,7 +5,12 @@ from time import perf_counter
 from .routing import DEFAULT, STRATEGIES, allowed, available, graph, reserve, route
 
 
-def evaluate(g, count, seed=42, start="gate", end="market"):
+def evaluate(g, count, seed=42, start="gate", end="market", *, feedback=None):
+    """feedback=None reproduces the original product comparison.
+    True/False gives all methods the same policy for prior reservations.
+    """
+    if count < 1 or start == end:
+        raise ValueError("Use positive demand and distinct endpoints")
     rng = Random(seed)
     profiles = [
         dict(
@@ -23,12 +28,13 @@ def evaluate(g, count, seed=42, start="gate", end="market"):
     for strategy in STRATEGIES:
         actual = deepcopy(g)
         demand = deepcopy(g)
-        accepted = invalid = violations = 0
+        accepted = invalid = rejected = 0
         sums = dict(distance=0, sensory=0, crowd=0)
         paths = {}
         elapsed = 0
         for p in profiles:
-            snapshot = actual if strategy == "dynamic" else g
+            informed = strategy == "dynamic" if feedback is None else feedback
+            snapshot = actual if informed else g
             started = perf_counter()
             r = route(snapshot, start, end, p, strategy, now=g["updated"])
             elapsed += (perf_counter() - started) * 1000
@@ -50,7 +56,7 @@ def evaluate(g, count, seed=42, start="gate", end="market"):
                 for e in actual["edges"]
                 if e["id"] in r["edges"]
             ):
-                violations += 1
+                rejected += 1
                 continue
             reserve(actual, r)
             accepted += 1
@@ -65,12 +71,24 @@ def evaluate(g, count, seed=42, start="gate", end="market"):
             100 * (e["reserved"] + e["occupancy"]) / e["capacity"]
             for e in demand["edges"]
         )
+        admitted_peak = max(
+            100 * (e["occupancy"] + e["reserved"]) / e["capacity"]
+            for e in actual["edges"]
+        )
+        violations = sum(
+            e["occupancy"] + e["reserved"] > e["capacity"] for e in actual["edges"]
+        ) + sum(
+            z["count"] + z["reserved"] > z["capacity"] for z in actual["zones"].values()
+        )
         rows.append(
             dict(
                 strategy=strategy,
                 allocated=accepted,
                 unallocated=count - accepted,
+                rejected=rejected,
                 violations=violations,
+                admitted_peak=round(admitted_peak, 2),
+                no_route=count - accepted - invalid - rejected,
                 invalid=invalid,
                 peak=round(peak, 2),
                 latency_ms=round(elapsed / count, 4),

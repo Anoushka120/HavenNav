@@ -1,3 +1,7 @@
+param([ValidateRange(1024,65535)][int]$FrontendPort=5173)
+if ($FrontendPort -ne 5173 -and !$env:CORS_ORIGINS) {
+    $env:CORS_ORIGINS = "http://127.0.0.1:$FrontendPort,http://localhost:$FrontendPort"
+}
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
@@ -24,7 +28,7 @@ try {
     if (!$ready) { throw "API unavailable. Check port $port and frontend/.env." }
     Write-Host "HavenNav API ready at $env:VITE_API_URL/docs"
     Set-Location frontend
-    npm.cmd run dev
+    npm.cmd run dev -- --port $FrontendPort
 } finally {
     if (!$api.HasExited) {
         Get-CimInstance Win32_Process -Filter "ParentProcessId=$($api.Id)" |

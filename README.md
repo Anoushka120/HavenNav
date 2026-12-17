@@ -46,6 +46,14 @@ npm.cmd test
 
 Browser tests use Chrome with a separate temporary database, API port 8021 and Vite port 5188. Set PW_CHANNEL=msedge for installed Edge. The browser suite covers both portals, surge rerouting, reservation completion, persistent preferences, assistance, allocation, mobile layout and a network failure. [Validation report](docs/validation.md) includes results and limitations.
 
+## Hardened local architecture
+
+See [service and repository contracts](docs/contracts.md), [local architecture](docs/architecture.md), [controlled validation](docs/validation.md) and the [future AWS blueprint](docs/aws-migration.md). The primary benchmark and live comparisons use equal reservation feedback. The historical audit below describes the earlier code, before the service and persistence changes.
+
+## Audit status
+
+See the [independent audit](docs/audit.md) before interpreting benchmark results. With the same capacity feedback, dynamic routing accepted 16 additional visitors across 100 trials compared with shortest routing. The larger 92.4% figure compares different allocation policies. Run the offline file check with `.\.venv\Scripts\python.exe -m scripts.audit_files`. Windows junctions are optional and are not tracked. Setup validates externally linked node_modules without replacing it.
+
 ## What to explore
 
 - **Sensory Passport and Settings** record sensitivities, mobility, pace, communication, comfort and display choices.
@@ -68,7 +76,7 @@ flowchart LR
   D --> DB[(SQLite)]
 ```
 
-React Router, Tailwind, Lucide, Recharts and local fonts run under Vite. FastAPI and Pydantic validate requests. Python heapq computes nonnegative weighted routes. Baselines choose independently. Dynamic routing adds each confirmed allocation to the next visitor's capacity calculation. SQLite serializes booking writes.
+React Router, Tailwind, Lucide, Recharts and local fonts run under Vite. FastAPI and Pydantic validate requests. Python heapq computes nonnegative weighted routes. Every strategy in the primary comparison sees prior holds. The dynamic strategy additionally scores live exposure and congestion. SQLite serializes booking writes.
 
 | Directory | Responsibility |
 | --- | --- |

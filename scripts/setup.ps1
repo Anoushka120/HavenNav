@@ -14,6 +14,13 @@ if ($LASTEXITCODE) { throw "Python dependency installation failed." }
 if ($LASTEXITCODE) { throw "Database setup failed." }
 Push-Location frontend
 try {
-    npm.cmd ci --no-audit --no-fund
+    $modules = Get-Item -LiteralPath node_modules -ErrorAction SilentlyContinue
+    if ($modules -and $modules.LinkType) {
+        # npm ci can remove Windows junctions. Validate externally managed modules in place.
+        npm.cmd ls --depth=0
+        if ($LASTEXITCODE) { throw "The linked node_modules folder has missing dependencies. Update its external installation." }
+    } else {
+        npm.cmd ci --no-audit --no-fund
+    }
     if ($LASTEXITCODE) { throw "Frontend dependency installation failed." }
 } finally { Pop-Location }

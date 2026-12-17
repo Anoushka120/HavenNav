@@ -18,8 +18,8 @@ def password_hash(password, salt):
 
 def seed(repo, password):
     if password and not repo.get("user", "organizer"):
-        if len(password) < 12:
-            raise ValueError("Use a longer organizer password")
+        if not 12 <= len(password) <= 200:
+            raise ValueError("Use an organizer password of 12 to 200 characters")
         salt = secrets.token_hex(16)
         repo.save(
             "user",

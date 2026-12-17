@@ -34,13 +34,23 @@ def assess(g, z, now, limits=LIMITS):
     links = [
         (e["occupancy"] + e["reserved"]) / e["capacity"]
         for e, d in connections(g, z["id"])
-        if e["open"] and g["zones"][d]["open"]
+        if e["open"]
+        and g["zones"][d]["open"]
+        and e["occupancy"] + e["reserved"] < e["capacity"]
+        and g["zones"][d]["count"] + g["zones"][d]["reserved"]
+        < g["zones"][d]["capacity"]
     ]
     blocked = not links and z["category"] != "exit"
     exits = any(
         t["open"]
         and t["category"] == "exit"
-        and any(e["open"] and t["id"] == e["to"] for e in g["edges"])
+        and t["count"] + t["reserved"] < t["capacity"]
+        and any(
+            e["open"]
+            and (t["id"] == e["to"] or (not e["oneway"] and t["id"] == e["from"]))
+            and e["occupancy"] + e["reserved"] < e["capacity"]
+            for e in g["edges"]
+        )
         for t in g["zones"].values()
     )
     pressure = sum(

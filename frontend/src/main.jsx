@@ -46,8 +46,39 @@ function App() {
   const [trip, setTrip] = useState({ start: "gate", end: "market" });
   const [data, setData] = useState(null);
   const [access, setAccess] = useState(false);
-  const [prefs, setPrefs] = useState(JSON.parse(localStorage.access || "{}"));
+  const [prefs, setPrefs] = useState(() => {
+    try {
+      return JSON.parse(localStorage.access || "{}") || {};
+    } catch {
+      return {};
+    }
+  });
   const revision = useRef(0);
+  const [cursors, setCursors] = useState({});
+  function pageControls(items, key) {
+    const cursor = cursors[key];
+    if (!cursor && !items.nextCursor) return null;
+    return (
+      <div className="actions">
+        {cursor && (
+          <button
+            className="secondary"
+            onClick={() => setCursors({ ...cursors, [key]: null })}
+          >
+            Latest records
+          </button>
+        )}
+        {items.nextCursor && (
+          <button
+            className="secondary"
+            onClick={() => setCursors({ ...cursors, [key]: items.nextCursor })}
+          >
+            Older records
+          </button>
+        )}
+      </div>
+    );
+  }
   const call = (path, body, method) => api(path, body, method, role);
   function preferences(p) {
     const options = { motion: p.motion, contrast: p.contrast };
@@ -80,6 +111,7 @@ function App() {
   }
   useEffect(() => {
     setError("");
+    setCursors((old) => (Object.keys(old).length ? {} : old));
     window.scrollTo(0, 0);
   }, [page]);
   useEffect(() => {
@@ -111,13 +143,35 @@ function App() {
         const entries = await Promise.all(
           Object.entries(extra).map(async ([k, url]) => [
             k,
-            await call(url, k === "route" ? trip : undefined),
+            await call(
+              cursors[k] ? url + "?before=" + cursors[k] : url,
+              k === "route" ? trip : undefined,
+            ),
           ]),
         );
         if (cancelled || turn !== revision.current) return;
-        const next = { venue, ...Object.fromEntries(entries), page, trip };
+        const next = {
+          venue,
+          ...Object.fromEntries(entries),
+          page,
+          trip,
+          auth,
+          cursors,
+        };
+        if (next.route && next.route.version !== venue.version) {
+          // Don't draw a route computed after a change on top of the preceding graph.
+          next.venue = await call("/venue");
+          if (
+            cancelled ||
+            turn !== revision.current ||
+            next.venue.version !== next.route.version
+          )
+            return;
+        }
         setData((old) =>
-          old?.venue.version > venue.version && old.page === page ? old : next,
+          old?.venue.version > next.venue.version && old.page === page
+            ? old
+            : next,
         );
         setError((e) => (e.startsWith("Offline") ? "" : e));
       } catch (e) {
@@ -135,25 +189,27 @@ function App() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [page, trip, auth, token]);
+  }, [page, trip, auth, token, cursors]);
   function signout() {
     perform(async () => {
       await call("/auth/logout", {});
       sessionStorage.removeItem(role);
+      setCursors({});
       setData(null);
-      nav("/");
+      nav(org ? "/organizer" : "/", { replace: true });
     });
   }
   const ready = data?.page === page && data?.trip === trip;
   const common = {
     ...data,
     call,
-    busy,
+    busy: busy || (data && (data.auth !== auth || data.cursors !== cursors)),
     perform,
     trip,
     setTrip,
     nav,
     preferences,
+    pageControls,
   };
   return (
     <div

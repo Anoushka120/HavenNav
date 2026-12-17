@@ -18,14 +18,22 @@ export async function api(
     },
   );
   if (!response.ok) {
-    if (response.status === 401 && path != "/auth/login") {
+    if (
+      response.status === 401 &&
+      path != "/auth/login" &&
+      token &&
+      sessionStorage.getItem(role) === token
+    ) {
       sessionStorage.removeItem(role);
-      location.assign("/");
+      location.replace(role === "organizer" ? "/organizer" : "/");
     }
     throw new Error(
       (await response.json().catch(() => ({}))).detail ||
         "Service unavailable. Please try again.",
     );
   }
-  return response.json();
+  const data = await response.json();
+  if (Array.isArray(data))
+    data.nextCursor = response.headers.get("X-Next-Cursor");
+  return data;
 }

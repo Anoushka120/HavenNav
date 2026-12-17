@@ -52,7 +52,10 @@ const fields = {
   sensory: "Sensory",
   crowd: "Crowd",
   peak: "Peak demand %",
-  violations: "Over limit",
+  rejected: "Rejected proposals",
+  no_route: "No route",
+  admitted_peak: "Peak admitted %",
+  violations: "Capacity breaches",
   invalid: "Invalid",
   latency_ms: "ms / visitor",
   reroute_ms: "Replan ms",
@@ -60,7 +63,12 @@ const fields = {
 function Results({ rows }) {
   return (
     <>
-      <div className="scroll">
+      <div
+        className="scroll"
+        tabIndex={0}
+        role="region"
+        aria-label="Strategy comparison"
+      >
         <table>
           <thead>
             <tr>
@@ -93,9 +101,10 @@ function Results({ rows }) {
     </>
   );
 }
-function Queue({ items, type, venue, perform, busy, call }) {
+function Queue({ items, type, venue, perform, busy, call, pageControls }) {
   return (
     <div className="stack">
+      {pageControls(items, type === "alerts" ? "alerts" : "requests")}
       {!items.length && <p>No records yet.</p>}
       {items.map((item) => (
         <article className="panel" key={item.id}>
@@ -154,8 +163,8 @@ export default function Organizer(props) {
   const sum = (a, f) => a.reduce((n, v) => n + f(v), 0);
   const usage = (e) => (e.occupancy + e.reserved) / e.capacity;
   const open = venue.edges.filter((e) => e.open);
-  const active = alerts.filter((a) => a.status !== "resolved").length;
-  const waiting = requests.filter((r) => r.status === "pending").length;
+  const active = analytics.counts.active;
+  const waiting = analytics.counts.waiting;
   const metrics = {
     Attendance: sum(zones, (z) => z.count),
     "Active alerts": active,
@@ -197,6 +206,7 @@ export default function Organizer(props) {
           <button
             className={tab === k ? "" : "secondary"}
             key={k}
+            disabled={busy}
             onClick={() => show(k)}
           >
             {k}
@@ -346,8 +356,8 @@ export default function Organizer(props) {
           >
             <h2>Collective routing</h2>
             <p>
-              Main Entrance → Christmas Gift Market · Mixed preferences ·
-              Independent trial using current conditions
+              Main Entrance → Christmas Gift Market · Mixed preferences · All
+              methods see earlier reservations in this trial
             </p>
             <label>
               Visitors
@@ -371,14 +381,33 @@ export default function Organizer(props) {
           <section className="panel">
             <h2>Seeded benchmark</h2>
             <p>
-              Peak demand includes rejected proposals. Over limit counts
-              proposals rejected by capacity checks. Distance and exposure use
-              accepted walks only.
+              Peak demand includes rejected proposals. Peak admitted counts
+              actual pathway use plus accepted holds. Breaches count resources
+              above capacity after admission. Distance and exposure use accepted
+              walks only.
             </p>
             {benchmark ? (
               <>
                 <strong>Means across {benchmark.scenarios} scenarios</strong>
+                <p>
+                  Primary comparison with equal feedback. Every method sees
+                  prior reservations.
+                </p>
                 <Results rows={benchmark.rows} />
+                <details>
+                  <summary>Comparison without feedback</summary>
+                  <Results
+                    rows={benchmark.controls.filter((row) => !row.feedback)}
+                  />
+                </details>
+                <details>
+                  <summary>Historical comparison with unequal feedback</summary>
+                  <p>
+                    Only dynamic routing saw earlier reservations. This
+                    comparison cannot isolate the effect of route weighting.
+                  </p>
+                  <Results rows={benchmark.legacy} />
+                </details>
               </>
             ) : (
               <p>Run the local benchmark to load results.</p>

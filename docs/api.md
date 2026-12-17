@@ -1,5 +1,7 @@
 # API quick reference
 
+See [operation contracts](contracts.md) for reservation versions, retry IDs, bounded queues, cursor headers, GET /organizer/audit and throttling. Live comparisons and the default benchmark rows use shared capacity feedback.
+
 Open [Swagger](http://127.0.0.1:8000/docs) for interactive request models or [OpenAPI](http://127.0.0.1:8000/openapi.json). Send application/json. Include Authorization with Bearer followed by the issued token on private endpoints.
 
 | Scope | Operations |
